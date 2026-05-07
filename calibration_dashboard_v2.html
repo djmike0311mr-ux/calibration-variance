@@ -1,0 +1,690 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #0f0f11;
+  --surface: #17171b;
+  --surface2: #1e1e24;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f0;
+  --muted: #6b6b7a;
+  --accent: #7c6af7;
+  --accent2: #a78bfa;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; min-height: 100vh; }
+
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* TOP NAV */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 100; }
+.logo { font-family: var(--mono); font-size: 13px; color: var(--accent2); letter-spacing: 0.05em; }
+.logo span { color: var(--muted); }
+.tabs { display: flex; gap: 4px; }
+.tab { padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid transparent; transition: all 0.15s; }
+.tab.active { background: var(--accent); color: #fff; }
+.tab:hover:not(.active) { color: var(--text); background: var(--surface2); }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); transition: all 0.15s; font-family: var(--sans); }
+.btn:hover { border-color: var(--accent); color: var(--accent2); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+.btn-danger { border-color: rgba(248,113,113,0.3); color: var(--red); }
+.btn-danger:hover { background: rgba(248,113,113,0.1); }
+
+/* MAIN LAYOUT */
+.main { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+/* SECTION HEADER */
+.section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.section-title { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* STAT CARDS */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; }
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 10px 10px 0 0; }
+.stat-card.c-purple::before { background: var(--accent); }
+.stat-card.c-green::before { background: var(--green); }
+.stat-card.c-amber::before { background: var(--amber); }
+.stat-card.c-red::before { background: var(--red); }
+.stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.stat-val { font-family: var(--mono); font-size: 26px; font-weight: 500; }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* PANELS */
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.panel.full { grid-column: 1 / -1; }
+
+/* TABLE */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead th { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+tbody td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+.badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 500; font-family: var(--mono); }
+.badge-ok { background: rgba(52,211,153,0.12); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+.badge-warn { background: rgba(251,191,36,0.1); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+.badge-err { background: rgba(248,113,113,0.1); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+
+/* BAR CHART */
+.bar-chart { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-lbl { width: 140px; font-size: 11px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.bar-track { flex: 1; background: var(--surface2); border-radius: 4px; height: 18px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+.bar-pct { width: 42px; font-family: var(--mono); font-size: 11px; text-align: right; flex-shrink: 0; }
+
+/* UPLOAD ZONE */
+.upload-zone { border: 1.5px dashed var(--border2); border-radius: 10px; padding: 32px 20px; text-align: center; cursor: pointer; transition: all 0.2s; }
+.upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: rgba(124,106,247,0.05); }
+.upload-icon { font-size: 28px; margin-bottom: 10px; }
+.upload-title { font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.upload-sub { font-size: 11px; color: var(--muted); }
+#fileInput { display: none; }
+
+/* ADD FORM */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); }
+input, select, textarea { background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; padding: 7px 10px; color: var(--text); font-size: 12px; font-family: var(--sans); outline: none; transition: border-color 0.15s; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+textarea { resize: vertical; min-height: 60px; }
+
+/* VARIANCE DETAIL */
+.var-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.var-pill { font-size: 10px; padding: 3px 9px; border-radius: 20px; background: rgba(248,113,113,0.1); color: var(--red); border: 1px solid rgba(248,113,113,0.2); font-family: var(--mono); }
+.ok-pill { background: rgba(52,211,153,0.08); color: var(--green); border-color: rgba(52,211,153,0.15); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 16px; font-size: 12px; color: var(--text); z-index: 999; opacity: 0; transform: translateY(10px); transition: all 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* MODAL */
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; width: 560px; max-width: 95vw; max-height: 85vh; overflow-y: auto; }
+.modal-hdr { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.modal-hdr h3 { font-size: 14px; font-weight: 500; }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+.close-btn { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 0 4px; }
+.close-btn:hover { color: var(--text); }
+
+/* SCORE FIELDS MINI GRID */
+.score-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.score-mini-item { background: var(--surface2); border-radius: 6px; padding: 7px 10px; }
+.score-mini-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; font-family: var(--mono); margin-bottom: 3px; }
+.score-mini-val { font-family: var(--mono); font-size: 13px; font-weight: 500; }
+
+/* ANSWER KEY TABLE */
+.ak-table { width: 100%; }
+.ak-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.ak-row:last-child { border-bottom: none; }
+.ak-field { color: var(--muted); }
+.ak-val { font-family: var(--mono); font-size: 11px; }
+.ak-yes { color: var(--green); }
+.ak-no { color: var(--red); }
+
+/* SESSION GROUPS */
+.session-group { margin-bottom: 12px; }
+.session-hdr { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--surface2); border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 500; user-select: none; }
+.session-hdr:hover { background: rgba(124,106,247,0.1); }
+.session-badge { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-left: 8px; }
+.chevron { transition: transform 0.2s; color: var(--muted); }
+.chevron.open { transform: rotate(90deg); }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty-icon { font-size: 32px; margin-bottom: 10px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+/* HIDDEN TABS */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="logo">QC<span>/</span>CALIBRATION</div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('overview')">Overview</div>
+      <div class="tab" onclick="switchTab('evaluators')">Evaluators</div>
+      <div class="tab" onclick="switchTab('sessions')">Sessions</div>
+      <div class="tab" onclick="switchTab('add')">+ Add Data</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn btn-sm btn-danger" onclick="confirmClear()">✕ Clear All</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview" class="tab-content active">
+      <div class="stats-row" id="statsRow"></div>
+      <div style="margin-top:16px;" class="panels">
+        <div class="panel">
+          <div class="section-hdr"><span class="section-title">Accuracy by evaluator</span></div>
+          <div class="bar-chart" id="barChart"></div>
+        </div>
+        <div class="panel">
+          <div class="section-hdr"><span class="section-title">Answer key consensus</span></div>
+          <div id="answerKeyView"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVALUATORS TAB -->
+    <div id="tab-evaluators" class="tab-content">
+      <div class="panel full">
+        <div class="section-hdr">
+          <span class="section-title">All evaluator records</span>
+          <input id="searchBox" placeholder="Search evaluator or field…" style="width:200px;padding:5px 10px;font-size:12px;" oninput="renderEvaluatorTable()">
+        </div>
+        <div class="tbl-wrap" id="evaluatorTable"></div>
+      </div>
+    </div>
+
+    <!-- SESSIONS TAB -->
+    <div id="tab-sessions" class="tab-content">
+      <div class="panel full">
+        <div class="section-hdr"><span class="section-title">Data sessions</span><span id="sessionCount" style="font-size:11px;color:var(--muted);"></span></div>
+        <div id="sessionList"></div>
+      </div>
+    </div>
+
+    <!-- ADD DATA TAB -->
+    <div id="tab-add" class="tab-content">
+      <div class="panels">
+        <div class="panel">
+          <div class="section-hdr"><span class="section-title">Upload raw file (XLSX / CSV)</span></div>
+          <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="upload-icon">📁</div>
+            <div class="upload-title">Drop file here or click to browse</div>
+            <div class="upload-sub">Supports .xlsx and .csv — data appended to existing records</div>
+          </div>
+          <input type="file" id="fileInput" accept=".xlsx,.csv" onchange="handleFileUpload(event)">
+          <div id="uploadStatus" style="margin-top:12px;font-size:12px;color:var(--muted);"></div>
+        </div>
+        <div class="panel">
+          <div class="section-hdr">
+            <span class="section-title">Add single record manually</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Evaluator name</label>
+              <input id="f-evaluator" placeholder="e.g. Juan Dela Cruz" />
+            </div>
+            <div class="form-group">
+              <label>Employee name</label>
+              <input id="f-employee" placeholder="e.g. Smith, John" />
+            </div>
+            <div class="form-group">
+              <label>Session / batch label</label>
+              <input id="f-session" placeholder="e.g. Calibration 5-29" />
+            </div>
+            <div class="form-group">
+              <label>Contact / Case ID</label>
+              <input id="f-contact" placeholder="e.g. 15158318251" />
+            </div>
+            <div class="form-group">
+              <label>Total Score (Numerator)</label>
+              <input id="f-numerator" type="number" step="0.01" placeholder="e.g. 0.71" />
+            </div>
+            <div class="form-group">
+              <label>Total Possible (Denominator)</label>
+              <input id="f-denominator" type="number" step="0.01" placeholder="e.g. 0.71" />
+            </div>
+          </div>
+          <div style="margin-top:12px;"><p class="section-title" style="margin-bottom:8px;">Ratings (Yes / No)</p>
+          <div class="form-grid">
+            <div class="form-group"><label>Greeting</label><select id="r-greeting"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>Expert Asked How Can I Help</label><select id="r-help"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>Introduction</label><select id="r-intro"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>Abrupt Disconnect</label><select id="r-disconnect"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+            <div class="form-group"><label>Contact Avoidance</label><select id="r-avoidance"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+            <div class="form-group"><label>Background Noise</label><select id="r-noise"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+            <div class="form-group"><label>SQS Customer Name</label><select id="r-name"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>SQS Issue Understanding</label><select id="r-issue"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>SQS Empathy & Reassurance</label><select id="r-empathy"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>Expectation Setting</label><select id="r-exp"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>Expectation Set in KB</label><select id="r-kb"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>Roadmap Delivered</label><select id="r-roadmap"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>Problem Solving</label><select id="r-problem"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            <div class="form-group"><label>Deferred Responsibility</label><select id="r-deferred"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+            <div class="form-group"><label>Unfulfilled Mgr Escalation</label><select id="r-escal"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+          </div></div>
+          <div class="form-group full" style="margin-top:12px;">
+            <label>Variance notes (optional)</label>
+            <textarea id="f-notes" placeholder="Any observed variances or coaching notes..."></textarea>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;">
+            <button class="btn btn-primary" onclick="addRecord()">+ Add Record</button>
+            <button class="btn" onclick="clearForm()">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modalTitle">Record Detail</h3>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-sm btn-danger" id="modalDeleteBtn">Delete</button>
+      <button class="btn btn-sm" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const STORAGE_KEY = 'calibration_v1';
+const FIELDS = [
+  'Greeting','Expert Asked How Can I Help','Introduction',
+  'Abrupt Disconnect','Contact Avoidance','Unfulfilled Manager Escalation',
+  'Background Noise Audible','SQS Customer Name','SQS Issue Understanding/Paraphrasing',
+  'SQS Empathy and Reassurance','Expectation Setting','Expectation Set is in KB',
+  'Roadmap was Delivered','Problem Solving','Deferred Responsibility Phrases Used'
+];
+
+const SEED = [
+  { id: 'seed-0', session: 'Calibration 5-29', evaluator: 'Rian Evangelista', employee: 'Guivencan, Seth Jasper', contact: 'dc16682e', numerator: 0.71, denominator: 0.71, ratings: {Greeting:'Yes','Expert Asked How Can I Help':'Yes',Introduction:'Yes','Abrupt Disconnect':'No','Contact Avoidance':'No','Unfulfilled Manager Escalation':'No','Background Noise Audible':'No','SQS Customer Name':'Yes','SQS Issue Understanding/Paraphrasing':'Yes','SQS Empathy and Reassurance':'Yes','Expectation Setting':'Yes','Expectation Set is in KB':'Yes','Roadmap was Delivered':'Yes','Problem Solving':'Yes','Deferred Responsibility Phrases Used':'No'}, notes: '' },
+  { id: 'seed-1', session: 'Calibration 5-29', evaluator: 'Michael Reyes', employee: 'Guivencan, Seth Jasper', contact: 'dc16682e', numerator: 0.71, denominator: 0.71, ratings: {Greeting:'Yes','Expert Asked How Can I Help':'Yes',Introduction:'Yes','Abrupt Disconnect':'No','Contact Avoidance':'No','Unfulfilled Manager Escalation':'No','Background Noise Audible':'No','SQS Customer Name':'Yes','SQS Issue Understanding/Paraphrasing':'Yes','SQS Empathy and Reassurance':'Yes','Expectation Setting':'Yes','Expectation Set is in KB':'Yes','Roadmap was Delivered':'Yes','Problem Solving':'Yes','Deferred Responsibility Phrases Used':'No'}, notes: '' },
+  { id: 'seed-2', session: 'Calibration 5-29', evaluator: 'Joselito Jr Baguio', employee: 'Guivencan, Seth Jasper', contact: 'dc16682e', numerator: 0.71, denominator: 0.71, ratings: {Greeting:'Yes','Expert Asked How Can I Help':'Yes',Introduction:'Yes','Abrupt Disconnect':'No','Contact Avoidance':'No','Unfulfilled Manager Escalation':'No','Background Noise Audible':'No','SQS Customer Name':'Yes','SQS Issue Understanding/Paraphrasing':'Yes','SQS Empathy and Reassurance':'Yes','Expectation Setting':'Yes','Expectation Set is in KB':'Yes','Roadmap was Delivered':'Yes','Problem Solving':'Yes','Deferred Responsibility Phrases Used':'No'}, notes: '' },
+  { id: 'seed-3', session: 'Calibration 5-29', evaluator: 'Arman Julius Rivera', employee: 'Guivencan, Seth Jasper', contact: 'dc16682e', numerator: 0.71, denominator: 0.71, ratings: {Greeting:'Yes','Expert Asked How Can I Help':'Yes',Introduction:'Yes','Abrupt Disconnect':'No','Contact Avoidance':'No','Unfulfilled Manager Escalation':'No','Background Noise Audible':'Yes','SQS Customer Name':'Yes','SQS Issue Understanding/Paraphrasing':'Yes','SQS Empathy and Reassurance':'Yes','Expectation Setting':'Yes','Expectation Set is in KB':'Yes','Roadmap was Delivered':'Yes','Problem Solving':'Yes','Deferred Responsibility Phrases Used':'No'}, notes: 'Variance: Background Noise marked Yes' },
+  { id: 'seed-4', session: 'Calibration 5-29', evaluator: 'Gallentes Danybein', employee: 'Guivencan, Seth Jasper', contact: 'dc16682e', numerator: 0.71, denominator: 0.71, ratings: {Greeting:'Yes','Expert Asked How Can I Help':'Yes',Introduction:'Yes','Abrupt Disconnect':'No','Contact Avoidance':'No','Unfulfilled Manager Escalation':'No','Background Noise Audible':'No','SQS Customer Name':'Yes','SQS Issue Understanding/Paraphrasing':'Yes','SQS Empathy and Reassurance':'Yes','Expectation Setting':'Yes','Expectation Set is in KB':'Yes','Roadmap was Delivered':'Yes','Problem Solving':'Yes','Deferred Responsibility Phrases Used':'No'}, notes: '' },
+  { id: 'seed-5', session: 'Calibration 5-29', evaluator: 'Kathleen Bascar', employee: 'Guivencan, Seth Jasper', contact: 'dc16682e', numerator: 0.71, denominator: 0.71, ratings: {Greeting:'Yes','Expert Asked How Can I Help':'Yes',Introduction:'Yes','Abrupt Disconnect':'No','Contact Avoidance':'No','Unfulfilled Manager Escalation':'No','Background Noise Audible':'No','SQS Customer Name':'Yes','SQS Issue Understanding/Paraphrasing':'Yes','SQS Empathy and Reassurance':'Yes','Expectation Setting':'Yes','Expectation Set is in KB':'Yes','Roadmap was Delivered':'Yes','Problem Solving':'Yes','Deferred Responsibility Phrases Used':'No'}, notes: '' },
+  { id: 'seed-6', session: 'Calibration 5-29', evaluator: 'Heinrich Rey Marfa', employee: 'Guivencan, Seth Jasper', contact: 'dc16682e', numerator: 0.71, denominator: 0.71, ratings: {Greeting:'Yes','Expert Asked How Can I Help':'Yes',Introduction:'Yes','Abrupt Disconnect':'No','Contact Avoidance':'No','Unfulfilled Manager Escalation':'No','Background Noise Audible':'No','SQS Customer Name':'Yes','SQS Issue Understanding/Paraphrasing':'Yes','SQS Empathy and Reassurance':'Yes','Expectation Setting':'Yes','Expectation Set is in KB':'Yes','Roadmap was Delivered':'Yes','Problem Solving':'Yes','Deferred Responsibility Phrases Used':'No'}, notes: '' },
+  { id: 'seed-7', session: 'Calibration 5-29', evaluator: 'Elver Hazil Maniwang', employee: 'Guivencan, Seth Jasper', contact: 'dc16682e', numerator: 0.66, denominator: 0.71, ratings: {Greeting:'Yes','Expert Asked How Can I Help':'No',Introduction:'Yes','Abrupt Disconnect':'No','Contact Avoidance':'No','Unfulfilled Manager Escalation':'No','Background Noise Audible':'No','SQS Customer Name':'Yes','SQS Issue Understanding/Paraphrasing':'Yes','SQS Empathy and Reassurance':'No','Expectation Setting':'Yes','Expectation Set is in KB':'N/A','Roadmap was Delivered':'N/A','Problem Solving':'Yes','Deferred Responsibility Phrases Used':'No'}, notes: 'Variances: Expert Asked How Can I Help · SQS Empathy · KB · Roadmap' },
+];
+
+// ─── STATE ───
+let records = [];
+
+async function loadData() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY);
+    records = res ? JSON.parse(res.value) : [...SEED];
+  } catch(e) { records = [...SEED]; }
+  renderAll();
+}
+
+async function saveData() {
+  try { await window.storage.set(STORAGE_KEY, JSON.stringify(records)); }
+  catch(e) { console.warn('Storage unavailable, using in-memory only'); }
+}
+
+// ─── ANALYTICS ───
+function getAnswerKey(recs) {
+  const key = {};
+  FIELDS.forEach(f => {
+    const vals = recs.map(r => r.ratings[f]).filter(v => v && v !== 'N/A');
+    const counts = {};
+    vals.forEach(v => { const k = v.startsWith('Yes') ? 'Yes' : v.startsWith('No') ? 'No' : v; counts[k] = (counts[k]||0)+1; });
+    key[f] = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0]?.[0] || 'N/A';
+  });
+  return key;
+}
+
+function getAccuracy(rec, answerKey) {
+  let correct = 0, total = 0;
+  const variances = [];
+  FIELDS.forEach(f => {
+    const ak = answerKey[f];
+    if (ak === 'N/A') return;
+    const val = rec.ratings[f];
+    const norm = val && val.startsWith('Yes') ? 'Yes' : val && val.startsWith('No') ? 'No' : val;
+    total++;
+    if (norm === ak) correct++;
+    else variances.push(f);
+  });
+  return { correct, total, accuracy: total ? (correct/total*100) : 0, variances };
+}
+
+function getSQS(rec) {
+  if (!rec.denominator || rec.denominator === 0) return null;
+  return (rec.numerator / rec.denominator * 100).toFixed(2);
+}
+
+// ─── RENDER ───
+function renderAll() {
+  renderStats();
+  renderBarChart();
+  renderAnswerKey();
+  renderEvaluatorTable();
+  renderSessions();
+}
+
+function renderStats() {
+  const ak = getAnswerKey(records);
+  const uniqueEvs = [...new Set(records.map(r => r.evaluator))];
+  let totalCorrect = 0, totalFields = 0, varCount = 0;
+  records.forEach(r => {
+    const acc = getAccuracy(r, ak);
+    totalCorrect += acc.correct;
+    totalFields += acc.total;
+    varCount += acc.variances.length;
+  });
+  const overall = totalFields ? (totalCorrect/totalFields*100).toFixed(1) : '—';
+  const sessions = [...new Set(records.map(r => r.session || 'Default'))];
+
+  const col = parseFloat(overall) >= 95 ? 'var(--green)' : parseFloat(overall) >= 80 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card c-purple"><div class="stat-label">Total records</div><div class="stat-val">${records.length}</div><div class="stat-sub">${sessions.length} session(s)</div></div>
+    <div class="stat-card c-green"><div class="stat-label">Calibration accuracy</div><div class="stat-val" style="color:${col}">${overall}%</div><div class="stat-sub">${totalCorrect} / ${totalFields} fields matched</div></div>
+    <div class="stat-card c-amber"><div class="stat-label">Unique evaluators</div><div class="stat-val">${uniqueEvs.length}</div><div class="stat-sub">across all sessions</div></div>
+    <div class="stat-card c-red"><div class="stat-label">Total variances</div><div class="stat-val" style="color:var(--red)">${varCount}</div><div class="stat-sub">across all records</div></div>
+  `;
+}
+
+function renderBarChart() {
+  const ak = getAnswerKey(records);
+  const byEv = {};
+  records.forEach(r => {
+    const ev = r.evaluator;
+    if (!byEv[ev]) byEv[ev] = { correct:0, total:0 };
+    const acc = getAccuracy(r, ak);
+    byEv[ev].correct += acc.correct;
+    byEv[ev].total += acc.total;
+  });
+  const sorted = Object.entries(byEv).map(([ev, d]) => ({ ev, acc: d.total ? d.correct/d.total*100 : 0 })).sort((a,b) => b.acc - a.acc);
+  document.getElementById('barChart').innerHTML = sorted.map(({ev, acc}) => {
+    const color = acc >= 95 ? 'var(--green)' : acc >= 80 ? 'var(--amber)' : 'var(--red)';
+    return `<div class="bar-row">
+      <div class="bar-lbl" title="${ev}">${ev.split(' ').slice(0,2).join(' ')}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${acc.toFixed(1)}%;background:${color};"></div></div>
+      <div class="bar-pct" style="color:${color}">${acc.toFixed(1)}%</div>
+    </div>`;
+  }).join('') || '<div class="empty"><div class="empty-icon">📊</div><p>No data yet</p></div>';
+}
+
+function renderAnswerKey() {
+  const ak = getAnswerKey(records);
+  document.getElementById('answerKeyView').innerHTML = `<div class="ak-table">${FIELDS.map(f => `
+    <div class="ak-row">
+      <span class="ak-field">${f}</span>
+      <span class="ak-val ${ak[f]==='Yes'?'ak-yes':'ak-no'}">${ak[f]||'N/A'}</span>
+    </div>`).join('')}</div>`;
+}
+
+function renderEvaluatorTable() {
+  const q = (document.getElementById('searchBox')?.value || '').toLowerCase();
+  const ak = getAnswerKey(records);
+  let filtered = records;
+  if (q) filtered = records.filter(r => r.evaluator.toLowerCase().includes(q) || r.employee?.toLowerCase().includes(q) || r.session?.toLowerCase().includes(q));
+  if (!filtered.length) { document.getElementById('evaluatorTable').innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><p>No matching records</p></div>'; return; }
+  document.getElementById('evaluatorTable').innerHTML = `<table>
+    <thead><tr><th>Evaluator</th><th>Employee</th><th>Session</th><th>SQS Score</th><th>Accuracy</th><th>Variances</th><th></th></tr></thead>
+    <tbody>${filtered.map(r => {
+      const acc = getAccuracy(r, ak);
+      const sqs = getSQS(r);
+      const pct = acc.accuracy;
+      const badge = pct >= 95 ? 'badge-ok' : pct >= 80 ? 'badge-warn' : 'badge-err';
+      return `<tr>
+        <td style="font-weight:500">${r.evaluator}</td>
+        <td style="color:var(--muted)">${r.employee||'—'}</td>
+        <td><span style="font-family:var(--mono);font-size:10px;color:var(--muted)">${r.session||'—'}</span></td>
+        <td style="font-family:var(--mono)">${sqs ? sqs+'%' : '—'}</td>
+        <td><span class="badge ${badge}">${pct.toFixed(1)}%</span></td>
+        <td style="color:var(--red);font-size:11px">${acc.variances.length ? acc.variances.length+' field(s)' : '<span style="color:var(--green)">None</span>'}</td>
+        <td><button class="btn btn-sm" onclick="openDetail('${r.id}')">Detail</button></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+function renderSessions() {
+  const sessions = {};
+  records.forEach(r => { const s = r.session || 'Unsorted'; if (!sessions[s]) sessions[s] = []; sessions[s].push(r); });
+  const count = Object.keys(sessions).length;
+  document.getElementById('sessionCount').textContent = `${count} session(s), ${records.length} total records`;
+  document.getElementById('sessionList').innerHTML = Object.entries(sessions).map(([sess, recs]) => {
+    const ak = getAnswerKey(recs);
+    let tc=0,tt=0;
+    recs.forEach(r => { const a = getAccuracy(r,ak); tc+=a.correct; tt+=a.total; });
+    const acc = tt ? (tc/tt*100).toFixed(1) : '0';
+    return `<div class="session-group">
+      <div class="session-hdr" onclick="toggleSession(this)">
+        <span>${sess} <span class="session-badge">${recs.length} records · ${acc}% accuracy</span></span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="session-body" style="display:none;margin-top:6px;">
+        <table style="width:100%;font-size:12px;border-collapse:collapse">
+          <thead><tr><th style="padding:6px 10px;color:var(--muted);font-size:10px;text-align:left;border-bottom:1px solid var(--border)">Evaluator</th><th style="padding:6px 10px;color:var(--muted);font-size:10px;text-align:left;border-bottom:1px solid var(--border)">SQS</th><th style="padding:6px 10px;color:var(--muted);font-size:10px;text-align:left;border-bottom:1px solid var(--border)">Accuracy</th><th style="padding:6px 10px;color:var(--muted);font-size:10px;text-align:left;border-bottom:1px solid var(--border)">Variances</th><th style="border-bottom:1px solid var(--border)"></th></tr></thead>
+          <tbody>${recs.map(r => {
+            const a = getAccuracy(r, ak);
+            const sqs = getSQS(r);
+            const badge = a.accuracy>=95?'badge-ok':a.accuracy>=80?'badge-warn':'badge-err';
+            return `<tr>
+              <td style="padding:8px 10px;border-bottom:1px solid var(--border)">${r.evaluator}</td>
+              <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-family:var(--mono)">${sqs?sqs+'%':'—'}</td>
+              <td style="padding:8px 10px;border-bottom:1px solid var(--border)"><span class="badge ${badge}">${a.accuracy.toFixed(1)}%</span></td>
+              <td style="padding:8px 10px;border-bottom:1px solid var(--border);color:var(--red);font-size:11px">${a.variances.length?a.variances.slice(0,2).join(', ')+(a.variances.length>2?'…':''):'<span style="color:var(--green)">None</span>'}</td>
+              <td style="padding:8px 10px;border-bottom:1px solid var(--border)"><button class="btn btn-sm" onclick="openDetail('${r.id}')">Detail</button></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty"><div class="empty-icon">📂</div><p>No sessions yet</p></div>';
+}
+
+function toggleSession(hdr) {
+  const body = hdr.nextElementSibling;
+  const ch = hdr.querySelector('.chevron');
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  ch.classList.toggle('open', open);
+}
+
+// ─── DETAIL MODAL ───
+function openDetail(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  const ak = getAnswerKey(records);
+  const acc = getAccuracy(r, ak);
+  const sqs = getSQS(r);
+  document.getElementById('modalTitle').textContent = r.evaluator;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;">
+      <div class="score-mini-item"><div class="score-mini-lbl">Session</div><div class="score-mini-val" style="font-size:11px;color:var(--muted)">${r.session||'—'}</div></div>
+      <div class="score-mini-item"><div class="score-mini-lbl">SQS Score</div><div class="score-mini-val">${sqs?sqs+'%':'—'}</div></div>
+      <div class="score-mini-item"><div class="score-mini-lbl">Accuracy</div><div class="score-mini-val" style="color:${acc.accuracy>=95?'var(--green)':acc.accuracy>=80?'var(--amber)':'var(--red)'}">${acc.accuracy.toFixed(1)}%</div></div>
+    </div>
+    <p class="section-title" style="margin-bottom:8px;">Field ratings vs answer key</p>
+    <div style="font-size:12px;">
+      ${FIELDS.map(f => {
+        const val = r.ratings[f]||'N/A';
+        const norm = val.startsWith('Yes')?'Yes':val.startsWith('No')?'No':val;
+        const ak_val = ak[f];
+        const match = ak_val==='N/A'||norm===ak_val;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--muted);font-size:11px">${f}</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-family:var(--mono);font-size:11px;color:${norm==='Yes'?'var(--green)':'var(--red)'}">${norm}</span>
+            ${!match?`<span style="font-size:10px;color:var(--amber)">⚠ key: ${ak_val}</span>`:'<span style="font-size:10px;color:var(--muted)">✓</span>'}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    ${r.notes?`<div style="margin-top:12px;padding:10px;background:var(--surface2);border-radius:6px;font-size:12px;color:var(--muted)">${r.notes}</div>`:''}
+  `;
+  document.getElementById('modalDeleteBtn').onclick = () => { deleteRecord(id); closeModal(); };
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+// ─── ADD RECORD ───
+function addRecord() {
+  const evaluator = document.getElementById('f-evaluator').value.trim();
+  const employee = document.getElementById('f-employee').value.trim();
+  const session = document.getElementById('f-session').value.trim() || 'Manual Entry';
+  const contact = document.getElementById('f-contact').value.trim();
+  const numerator = parseFloat(document.getElementById('f-numerator').value) || 0;
+  const denominator = parseFloat(document.getElementById('f-denominator').value) || 0;
+  const notes = document.getElementById('f-notes').value.trim();
+  if (!evaluator) { toast('⚠ Evaluator name is required'); return; }
+  const ratings = {
+    'Greeting': document.getElementById('r-greeting').value,
+    'Expert Asked How Can I Help': document.getElementById('r-help').value,
+    'Introduction': document.getElementById('r-intro').value,
+    'Abrupt Disconnect': document.getElementById('r-disconnect').value,
+    'Contact Avoidance': document.getElementById('r-avoidance').value,
+    'Unfulfilled Manager Escalation': document.getElementById('r-escal').value,
+    'Background Noise Audible': document.getElementById('r-noise').value,
+    'SQS Customer Name': document.getElementById('r-name').value,
+    'SQS Issue Understanding/Paraphrasing': document.getElementById('r-issue').value,
+    'SQS Empathy and Reassurance': document.getElementById('r-empathy').value,
+    'Expectation Setting': document.getElementById('r-exp').value,
+    'Expectation Set is in KB': document.getElementById('r-kb').value,
+    'Roadmap was Delivered': document.getElementById('r-roadmap').value,
+    'Problem Solving': document.getElementById('r-problem').value,
+    'Deferred Responsibility Phrases Used': document.getElementById('r-deferred').value,
+  };
+  records.push({ id: 'r-'+Date.now(), session, evaluator, employee, contact, numerator, denominator, ratings, notes });
+  saveData();
+  renderAll();
+  clearForm();
+  toast('✓ Record added successfully');
+  switchTab('overview');
+}
+
+function clearForm() {
+  ['f-evaluator','f-employee','f-session','f-contact','f-numerator','f-denominator','f-notes'].forEach(id => document.getElementById(id).value = '');
+}
+
+function deleteRecord(id) {
+  records = records.filter(r => r.id !== id);
+  saveData();
+  renderAll();
+  toast('Record deleted');
+}
+
+// ─── FILE UPLOAD ───
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+function onDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('drag'); }
+function onDragLeave() { document.getElementById('dropZone').classList.remove('drag'); }
+function onDrop(e) { e.preventDefault(); onDragLeave(); if(e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); }
+
+function processFile(file) {
+  const status = document.getElementById('uploadStatus');
+  status.textContent = '⏳ Processing ' + file.name + '…';
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      let added = 0;
+      data.forEach(row => {
+        const ev = row['Evaluator Name'] || row['evaluator'] || '';
+        if (!ev) return;
+        const numStr = row['Total Score (Numerator)'] || row['numerator'] || '';
+        const denStr = row['Total Possible Score (Denominator)'] || row['denominator'] || '';
+        const ratings = {};
+        FIELDS.forEach(f => {
+          let v = row[f] || '';
+          if (typeof v === 'string') { v = v.startsWith('Yes') ? 'Yes' : v.startsWith('No') ? 'No' : v || 'N/A'; }
+          ratings[f] = v || 'N/A';
+        });
+        // Map from raw xlsx column names
+        if (row['Greeting']) ratings['Greeting'] = row['Greeting']?.toString().startsWith('Yes')?'Yes':'No';
+        records.push({ id: 'u-'+Date.now()+'-'+added, session: file.name.replace(/\.(xlsx|csv)$/i,''), evaluator: ev.split('<')[0].trim(), employee: row['Employee Name']||'', contact: String(row['Contact ID']||row['Case ID']||''), numerator: parseFloat(numStr)||0, denominator: parseFloat(denStr)||0, ratings, notes: '' });
+        added++;
+      });
+      saveData();
+      renderAll();
+      status.textContent = `✓ Imported ${added} record(s) from ${file.name}`;
+      toast(`✓ Imported ${added} records`);
+    } catch(err) {
+      status.textContent = '✕ Error parsing file: ' + err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ─── EXPORT ───
+function exportCSV() {
+  const ak = getAnswerKey(records);
+  const rows = records.map(r => {
+    const acc = getAccuracy(r, ak);
+    const row = { Session: r.session||'', Evaluator: r.evaluator, Employee: r.employee||'', Contact: r.contact||'', 'Total Score': r.numerator, 'Total Possible': r.denominator, 'SQS %': getSQS(r)||'', 'Accuracy %': acc.accuracy.toFixed(2), 'Correct Fields': acc.correct, 'Total Fields': acc.total, 'Variance Count': acc.variances.length, 'Variance Fields': acc.variances.join('; ') };
+    FIELDS.forEach(f => { row['Rating: '+f] = r.ratings[f]||''; row['Key: '+f] = ak[f]||''; });
+    row['Notes'] = r.notes||'';
+    return row;
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Calibration');
+  XLSX.writeFile(wb, 'Calibration_Variance_Analysis.xlsx');
+  toast('✓ Exported to Excel');
+}
+
+// ─── UTILS ───
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => { if(t.textContent.toLowerCase().includes(name)||t.getAttribute('onclick')?.includes(name)) t.classList.add('active'); });
+}
+
+function confirmClear() {
+  if (confirm('Clear ALL records? This cannot be undone.')) {
+    records = [];
+    saveData();
+    renderAll();
+    toast('All records cleared');
+  }
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// Boot
+loadData();
+</script>
+</body>
+</html>
